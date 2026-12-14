@@ -4,6 +4,9 @@
 !.env.example
 credentials*.json
 
+# Netlify CLI (no versionar estado local)
+.netlify
+
 # Archivos del sistema
 .DS_Store
 Thumbs.db
