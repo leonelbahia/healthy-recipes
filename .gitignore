@@ -1,6 +1,7 @@
 # Claves: nunca se suben
 .env
 .env.*
+!.env.example
 credentials*.json
 
 # Archivos del sistema
