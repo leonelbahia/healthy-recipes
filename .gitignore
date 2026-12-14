@@ -1,0 +1,8 @@
+# Claves: nunca se suben
+.env
+.env.*
+credentials*.json
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
