@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f1">
+  <meta name="description" content="Healthy Recipes: ideas simples para cocinar con lo que tenés.">
+  <title>Healthy Recipes — Cocina simple, a tu manera</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <section id="loginView" class="login-shell">
+      <div class="login-art">
+        <div class="brand brand-light"><span class="brand-mark">h.</span><span>healthy recipes</span></div>
+        <div class="art-copy">
+          <span class="eyebrow">MENOS VUELTAS, MÁS SABOR</span>
+          <h1>Lo que tenés<br>también puede<br>ser <em>increíble.</em></h1>
+          <p>Ideas ricas, simples y pensadas alrededor de tus ingredientes y tus necesidades.</p>
+          <div class="food-orbit"><span>🥑</span><span>🥕</span><span>🍋</span><span>🥬</span><b>🥗</b></div>
+        </div>
+        <span class="art-note">Comer bien empieza con una buena idea.</span>
+      </div>
+      <div class="login-panel">
+        <div class="login-box">
+          <div class="brand brand-dark"><span class="brand-mark">h.</span><span>healthy recipes</span></div>
+          <span class="eyebrow">TU COCINA, TU RITMO</span>
+          <h2>¡Qué bueno verte!</h2>
+          <p class="muted">Ingresá para encontrar tu próxima receta favorita.</p>
+          <form id="loginForm">
+            <label for="username">Usuario</label>
+            <input id="username" name="username" autocomplete="username" placeholder="Tu usuario" required>
+            <label for="password">Contraseña</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+            <p id="loginError" class="error-message" role="alert"></p>
+            <button class="button button-primary full" type="submit">Entrar <span>→</span></button>
+          </form>
+          <div class="demo-hint"><span>ⓘ</span><span>Acceso temporal de prueba<br><b>Usuario:</b> admin &nbsp; <b>Contraseña:</b> admin</span></div>
+          <p class="login-foot">Una experiencia de prueba · Healthy Recipes</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="appView" class="app-shell hidden">
+      <header class="topbar">
+        <a class="brand brand-dark" href="#" aria-label="Healthy Recipes inicio"><span class="brand-mark">h.</span><span>healthy recipes</span></a>
+        <div class="topbar-right"><span class="status-dot"></span><span class="muted small">Modo demostración</span><button id="logoutButton" class="text-button">Salir ↗</button></div>
+      </header>
+      <div class="app-content">
+        <section class="welcome">
+          <span class="eyebrow">UN POCO DE INSPIRACIÓN</span>
+          <h1>¿Qué cocinamos <em>hoy?</em></h1>
+          <p>Contanos qué tenés y te acercamos ideas para resolver tu próxima comida.</p>
+        </section>
+        <div class="workspace">
+          <form id="recipeForm" class="recipe-form">
+            <div class="form-heading"><div><span class="step">01</span><h2>Tu próxima comida</h2></div><span class="small muted">Completá tu búsqueda</span></div>
+            <div class="field">
+              <label>¿Para qué momento?</label>
+              <div class="choice-row">
+                <label class="choice"><input type="radio" name="meal" value="Almuerzo" checked><span>☀️ &nbsp;Almuerzo</span></label>
+                <label class="choice"><input type="radio" name="meal" value="Cena"><span>🌙 &nbsp;Cena</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="ingredients">¿Qué ingredientes tenés?</label>
+              <textarea id="ingredients" rows="3" placeholder="Ej: arroz, tomate, huevos, cebolla, zanahoria..." required></textarea>
+              <span class="field-help">Separalos con comas. ¡No hace falta tener todo!</span>
+            </div>
+            <div class="field">
+              <div class="label-line"><label for="time">¿Cuánto tiempo tenés?</label><output id="timeOutput">30 minutos</output></div>
+              <input id="time" type="range" min="10" max="90" step="5" value="30">
+              <div class="range-labels"><span>10 min</span><span>90 min</span></div>
+            </div>
+            <div class="field">
+              <label for="restrictions">Restricciones y preferencias</label>
+              <textarea id="restrictions" rows="3" placeholder="Ej: vegetariano, sin lactosa, alergia al maní..."></textarea>
+              <span class="field-help">Ingresalas en cada búsqueda. No se guardan para la próxima.</span>
+            </div>
+            <div class="form-note"><span>✳</span><p>Vamos a priorizar recetas que aprovechen lo que ya tenés y señalar lo que falte.</p></div>
+            <button class="button button-primary full" type="submit" id="generateButton">Inspirame con 3 recetas <span>→</span></button>
+          </form>
+          <aside class="side-note">
+            <div class="side-illustration">🥬</div>
+            <span class="eyebrow">UNA IDEA PARA HOY</span>
+            <h3>La cocina no necesita complicarse.</h3>
+            <p>Con pocos ingredientes y un poco de imaginación pueden salir platos buenísimos.</p>
+            <div class="tip-line"></div><span class="small muted">Consejo HR · Aprovechá lo que ya tenés.</span>
+          </aside>
+        </div>
+        <section id="resultsSection" class="results-section hidden" aria-live="polite">
+          <div class="results-heading"><div><span class="eyebrow">TUS IDEAS</span><h2>Estas recetas pueden funcionar.</h2></div><button id="newSearchButton" class="button button-outline">Nueva búsqueda ↗</button></div>
+          <div id="resultsGrid" class="results-grid"></div>
+          <p class="demo-disclaimer">Resultados de ejemplo para probar la interfaz. La conexión con Gemini y la validación automática todavía no están activas.</p>
+        </section>
+      </div>
+      <footer class="app-footer">HECHO PARA DISFRUTAR MÁS LA COCINA <span>·</span> HEALTHY RECIPES</footer>
+    </section>
+  </main>
+</body>
+</html>
