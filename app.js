@@ -29,54 +29,90 @@ $("#time").addEventListener("input", (event) => {
 
 $("#newSearchButton").addEventListener("click", () => {
   $("#resultsSection").classList.add("hidden");
+  $("#generationStatus").textContent = "";
   $("#ingredients").focus();
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-// Datos ilustrativos para validar el flujo visual. No representan una respuesta de Gemini.
-const demoRecipes = [
-  {name:"Bowl tibio de arroz y vegetales",emoji:"🥗",description:"Un plato colorido, rendidor y fácil de adaptar a lo que haya en la heladera.",prep:10,cook:15,servings:2,available:["Arroz","Tomate","Zanahoria"],missing:["Limón (opcional)"],steps:["Cociná el arroz hasta que esté tierno.","Cortá los vegetales en cubos o tiras.","Salteá la zanahoria y el tomate con un poco de aceite.","Serví sobre el arroz y condimentá a gusto."]},
-  {name:"Tortilla dorada de vegetales",emoji:"🍳",description:"Una opción rápida, sencilla y perfecta para aprovechar verduras sueltas.",prep:10,cook:12,servings:2,available:["Huevos","Cebolla","Zanahoria"],missing:["Perejil (opcional)"],steps:["Rallá o cortá finamente los vegetales.","Saltealos hasta que estén tiernos.","Batí los huevos, mezclá con los vegetales y condimentá.","Cociná en sartén a fuego bajo de ambos lados."]},
-  {name:"Salteado express de arroz",emoji:"🥘",description:"Una comida práctica de una sola sartén, lista en pocos minutos.",prep:8,cook:12,servings:2,available:["Arroz","Cebolla","Zanahoria"],missing:["Salsa de soja (opcional)"],steps:["Usá arroz ya cocido o preparalo según el envase.","Salteá la cebolla y la zanahoria en una sartén.","Sumá el arroz y mezclá durante unos minutos.","Ajustá los condimentos y serví caliente."]}
-];
-
-function renderRecipes(ingredients, restrictions) {
-  const normalized = ingredients.toLowerCase();
-  const cards = demoRecipes.map((recipe) => {
-    const matches = recipe.available.filter(item => normalized.includes(item.toLowerCase()));
-    return {...recipe, matches};
-  }).sort((a,b) => b.matches.length - a.matches.length);
-  $("#resultsGrid").innerHTML = cards.map((recipe,index) => `
-    <article class="recipe-card">
-      <div class="recipe-emoji">${recipe.emoji}</div>
-      <h3>${recipe.name}</h3>
-      <p>${recipe.description}</p>
-      <div class="recipe-meta"><span>◷ ${recipe.prep + recipe.cook} min</span><span>♧ ${recipe.servings} porciones</span></div>
-      <span class="tag">${recipe.matches.length} ingredientes que tenés</span>
-      <span class="tag">${recipe.missing.length} sugerencia opcional</span>
-      <details><summary>Ver ingredientes y preparación</summary>
-        <p><b>Disponibles:</b> ${recipe.available.join(", ")}</p>
-        <p><b>Para sumar:</b> ${recipe.missing.join(", ")}</p>
-        <p><b>Preparación:</b></p><ol>${recipe.steps.map(step=>`<li>${step}</li>`).join("")}</ol>
-        <p><b>Restricciones indicadas:</b> ${restrictions || "No se indicaron"}.</p>
-        <p>Esta tarjeta es ilustrativa. La compatibilidad alimentaria no fue verificada.</p>
-      </details>
-    </article>`).join("");
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
 }
 
-$("#recipeForm").addEventListener("submit", (event) => {
+function renderIngredientList(items) {
+  return (Array.isArray(items) ? items : []).map((item) => {
+    if (typeof item === "string") return "<li>" + escapeHTML(item) + "</li>";
+    return "<li>" + escapeHTML(item.name || "Ingrediente") +
+      (item.quantity ? " — " + escapeHTML(item.quantity) : "") +
+      (item.optional ? " (opcional)" : "") + "</li>";
+  }).join("");
+}
+
+function renderRecipes(recipes, safetyNotice) {
+  $("#resultsGrid").innerHTML = recipes.map((recipe) => {
+    const total = Number(recipe.prepMinutes || 0) + Number(recipe.cookMinutes || 0);
+    const available = renderIngredientList(recipe.availableIngredients);
+    const additional = renderIngredientList(recipe.additionalIngredients);
+    const steps = (Array.isArray(recipe.steps) ? recipe.steps : [])
+      .map((step) => "<li>" + escapeHTML(step) + "</li>").join("");
+    return '<article class="recipe-card">' +
+      '<div class="recipe-emoji">🥗</div>' +
+      "<h3>" + escapeHTML(recipe.name) + "</h3>" +
+      "<p>" + escapeHTML(recipe.description || "") + "</p>" +
+      '<div class="recipe-meta"><span>◷ ' + (total || "—") + ' min</span><span>♧ ' +
+      escapeHTML(recipe.servings || 2) + ' porciones</span></div>' +
+      "<details open><summary>Ver ingredientes y preparación</summary>" +
+      "<p><b>Ingredientes que tenés:</b></p><ul>" + available + "</ul>" +
+      "<p><b>Para sumar:</b></p><ul>" + (additional || "<li>No se indican adicionales</li>") + "</ul>" +
+      "<p><b>Preparación:</b></p><ol>" + steps + "</ol>" +
+      (recipe.restrictionNote ? "<p><b>Restricciones:</b> " + escapeHTML(recipe.restrictionNote) + "</p>" : "") +
+      "</details></article>";
+  }).join("");
+  $("#demoDisclaimer").textContent = safetyNotice ||
+    "Recetas generadas con IA. Revisá ingredientes y cantidades antes de cocinar.";
+}
+
+$("#recipeForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const ingredients = $("#ingredients").value.trim();
   if (!ingredients) return;
+
   const button = $("#generateButton");
   const original = button.innerHTML;
+  const status = $("#generationStatus");
   button.disabled = true;
-  button.textContent = "Preparando ideas…";
-  window.setTimeout(() => {
-    renderRecipes(ingredients, $("#restrictions").value.trim());
+  button.textContent = "Consultando a Gemini…";
+  status.textContent = "Estamos preparando tus recetas. Puede tardar unos segundos.";
+  status.classList.remove("error-message");
+  $("#resultsSection").classList.add("hidden");
+
+  const meal = document.querySelector('input[name="meal"]:checked')?.value || "Almuerzo";
+  try {
+    const response = await fetch("/.netlify/functions/generate-recipes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        meal,
+        ingredients,
+        time: Number($("#time").value),
+        restrictions: $("#restrictions").value.trim()
+      })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "No se pudieron generar las recetas.");
+    if (!Array.isArray(result.recipes) || result.recipes.length === 0) {
+      throw new Error("Gemini no devolvió recetas. Probá con otros ingredientes.");
+    }
+    renderRecipes(result.recipes, result.safetyNotice);
+    status.textContent = "";
     $("#resultsSection").classList.remove("hidden");
+    $("#resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (error) {
+    status.textContent = error.message || "Ocurrió un error. Intentá nuevamente.";
+    status.classList.add("error-message");
+  } finally {
     button.disabled = false;
     button.innerHTML = original;
-    $("#resultsSection").scrollIntoView({behavior:"smooth",block:"start"});
-  }, 450);
+  }
 });
