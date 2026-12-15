@@ -8,6 +8,7 @@
 - [x] Mostrar tres tarjetas de recetas ilustrativas para probar la experiencia.
 - [x] Adaptar la interfaz a escritorio y dispositivos móviles.
 - [x] Preparar archivos de configuración sin exponer secretos (`.env.example` y `.gitignore`).
+- [x] Publicar el MVP estático en Netlify con despliegue continuo desde GitHub (`main`).
 - [ ] Implementar backend para generar recetas con Gemini 3.1 Flash-Lite.
 - [ ] Configurar `GEMINI_API_KEY` como variable de entorno segura en el entorno de ejecución.
 - [ ] Definir y probar el contrato JSON de las recetas generadas.
